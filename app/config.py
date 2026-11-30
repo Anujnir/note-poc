@@ -10,6 +10,10 @@ class Settings(BaseSettings):
     debug: bool = False
     database_url: str
 
+    jwt_secret: str
+    jwt_algorithm: str = "HS256"
+    access_token_expire_minutes: int = 15
+
 
 @lru_cache
 def get_settings() -> Settings:
