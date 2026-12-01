@@ -1,4 +1,4 @@
-# NoteVault
+# 📝 NoteVault
 
 Personal notes API built with **FastAPI**, **SQLAlchemy 2**, **Alembic**, and **MySQL**.
 
@@ -6,65 +6,66 @@ Users register/login with JWT (Bearer tokens), then create and manage their own 
 
 | | |
 |---|---|
-| **API docs (Swagger)** | http://127.0.0.1:8000/docs |
-| **ReDoc** | http://127.0.0.1:8000/redoc |
-| **Default port** | `8000` |
-| **Python** | `>= 3.14` (see `pyproject.toml`) |
-| **Package manager** | [uv](https://docs.astral.sh/uv/) |
+| 📖 **API docs (Swagger)** | http://127.0.0.1:8000/docs |
+| 📘 **ReDoc** | http://127.0.0.1:8000/redoc |
+| 🔌 **Default port** | `8000` |
+| 🐍 **Python** | `>= 3.14` (see `pyproject.toml`) |
+| ⚡ **Package manager** | [uv](https://docs.astral.sh/uv/) |
 
 ---
 
-## Table of contents
+## 📚 Table of contents
 
-1. [Features](#features)
-2. [Project phases](#project-phases)
-3. [Architecture](#architecture)
-4. [Database schema](#database-schema)
-5. [API overview](#api-overview)
-6. [Prerequisites](#prerequisites)
-7. [Install uv](#install-uv)
-8. [Install MySQL](#install-mysql)
-9. [Project setup](#project-setup)
-10. [Running the app](#running-the-app)
-11. [Migrations (Alembic)](#migrations-alembic)
-12. [Usage / try the API](#usage--try-the-api)
-13. [Makefile shortcuts](#makefile-shortcuts)
-14. [Auth flow (how security works)](#auth-flow-how-security-works)
-15. [Project layout](#project-layout)
-16. [Environment variables](#environment-variables)
-17. [Troubleshooting](#troubleshooting)
-
----
-
-## Features
-
-- User **register** / **login** (OAuth2 password form → JWT)
-- Password hashing with **Argon2** (`pwdlib`)
-- JWT access tokens (**HS256**, configurable expiry)
-- Notes **CRUD** scoped to the authenticated user (IDOR-safe ownership checks)
-- Health endpoints for app + database
-- Schema changes via **Alembic** migrations
-- Settings via `.env` + `pydantic-settings`
+1. [✨ Features](#-features)
+2. [🗺️ Project phases](#️-project-phases)
+3. [🏗️ Architecture](#️-architecture)
+4. [🗄️ Database schema](#️-database-schema)
+5. [🌐 API overview](#-api-overview)
+6. [🧰 Prerequisites](#-prerequisites)
+7. [⚡ Install uv](#-install-uv)
+8. [🐬 Install MySQL](#-install-mysql)
+9. [🚀 Project setup](#-project-setup)
+10. [▶️ Running the app](#️-running-the-app)
+11. [🔄 Migrations (Alembic)](#-migrations-alembic)
+12. [🧪 Usage / try the API](#-usage--try-the-api)
+13. [🛠️ Makefile shortcuts](#️-makefile-shortcuts)
+14. [🔐 Auth flow](#-auth-flow-how-security-works)
+15. [📁 Project layout](#-project-layout)
+16. [🔑 Environment variables](#-environment-variables)
+17. [🩹 Troubleshooting](#-troubleshooting)
+18. [📄 License / notes](#-license--notes)
 
 ---
 
-## Project phases
+## ✨ Features
+
+- 👤 User **register** / **login** (OAuth2 password form → JWT)
+- 🔒 Password hashing with **Argon2** (`pwdlib`)
+- 🎫 JWT access tokens (**HS256**, configurable expiry)
+- 🗒️ Notes **CRUD** scoped to the authenticated user (IDOR-safe ownership checks)
+- ❤️ Health endpoints for app + database
+- 🔄 Schema changes via **Alembic** migrations
+- ⚙️ Settings via `.env` + `pydantic-settings`
+
+---
+
+## 🗺️ Project phases
 
 Build order used for this project (and a sensible learning path):
 
 | Phase | Name | What you build | Status |
 |------:|------|----------------|--------|
-| **0** | Bootstrap | `uv` project, FastAPI app, `/`, `/health` | Done |
-| **1** | Config & DB | `.env`, `Settings`, SQLAlchemy engine, `/health/db` | Done |
-| **2** | Models | SQLAlchemy models: `User`, `Note`, `Tag`, `note_tags` | Done |
-| **3** | Migrations | Alembic setup; create tables; later columns (e.g. `users.bio`) | Done |
-| **4** | Notes API | Routers + services for note CRUD (temporary “dev user” auth) | Done |
-| **5** | Auth API | Register, login, password hash, JWT create/decode | Done |
-| **6** | Secure routes | Replace temp user with `OAuth2PasswordBearer` + `CurrentUser` | Done |
-| **7** | Tags API | CRUD tags; attach/detach tags on notes | Planned |
-| **8** | Hardening | Refresh tokens, rate limits, tests, Docker, CI | Planned |
+| **0** | Bootstrap | `uv` project, FastAPI app, `/`, `/health` | ✅ Done |
+| **1** | Config & DB | `.env`, `Settings`, SQLAlchemy engine, `/health/db` | ✅ Done |
+| **2** | Models | SQLAlchemy models: `User`, `Note`, `Tag`, `note_tags` | ✅ Done |
+| **3** | Migrations | Alembic setup; create tables; later columns (e.g. `users.bio`) | ✅ Done |
+| **4** | Notes API | Routers + services for note CRUD (temporary “dev user” auth) | ✅ Done |
+| **5** | Auth API | Register, login, password hash, JWT create/decode | ✅ Done |
+| **6** | Secure routes | Replace temp user with `OAuth2PasswordBearer` + `CurrentUser` | ✅ Done |
+| **7** | Tags API | CRUD tags; attach/detach tags on notes | 🧭 Planned |
+| **8** | Hardening | Refresh tokens, rate limits, tests, Docker, CI | 🧭 Planned |
 
-### Phase notes
+### 📌 Phase notes
 
 - **Phase 4 → 6:** Early notes routes used a hardcoded dev user (`deps_old.py`). Production path is JWT in `app/core/deps.py`.
 - **Phase 7:** Tables for tags already exist; HTTP surface is not wired yet.
@@ -72,9 +73,9 @@ Build order used for this project (and a sensible learning path):
 
 ---
 
-## Architecture
+## 🏗️ Architecture
 
-### High-level request flow
+### 🔀 High-level request flow
 
 ```text
 Client (Insomnia / Swagger / curl)
@@ -101,7 +102,7 @@ Client (Insomnia / Swagger / curl)
        MySQL DB
 ```
 
-### Layer responsibilities
+### 🧱 Layer responsibilities
 
 | Layer | Location | Responsibility |
 |-------|----------|----------------|
@@ -115,7 +116,7 @@ Client (Insomnia / Swagger / curl)
 | **DB** | `app/database.py` | Engine, session, `Base` |
 | **Migrations** | `alembic/` | Versioned schema changes |
 
-### Auth dependency chain (protected routes)
+### 🔐 Auth dependency chain (protected routes)
 
 ```text
 Authorization: Bearer <jwt>
@@ -134,9 +135,9 @@ Routes that declare `user: CurrentUser` are secured. Routes that do not (e.g. `/
 
 ---
 
-## Database schema
+## 🗄️ Database schema
 
-### ER diagram
+### 📐 ER diagram
 
 ```text
 ┌──────────────┐         ┌──────────────┐         ┌──────────────┐
@@ -161,7 +162,7 @@ Routes that declare `user: CurrentUser` are secured. Routes that do not (e.g. `/
                    └──── tags.user_id also references users.id
 ```
 
-### Tables
+### 📋 Tables
 
 #### `users`
 
@@ -203,7 +204,7 @@ Routes that declare `user: CurrentUser` are secured. Routes that do not (e.g. `/
 | `note_id` | `INT` PK/FK → `notes.id` | `ON DELETE CASCADE` |
 | `tag_id` | `INT` PK/FK → `tags.id` | `ON DELETE CASCADE` |
 
-### Migration history (current)
+### 📜 Migration history (current)
 
 | Revision | Description |
 |----------|-------------|
@@ -212,7 +213,7 @@ Routes that declare `user: CurrentUser` are secured. Routes that do not (e.g. `/
 
 ---
 
-## API overview
+## 🌐 API overview
 
 | Method | Path | Auth | Description |
 |--------|------|------|-------------|
@@ -232,7 +233,7 @@ Interactive docs: **http://127.0.0.1:8000/docs**
 
 ---
 
-## Prerequisites
+## 🧰 Prerequisites
 
 | Tool | Recommended | Why |
 |------|-------------|-----|
@@ -248,11 +249,11 @@ Also useful: Insomnia / Postman / curl for API calls.
 
 ---
 
-## Install uv
+## ⚡ Install uv
 
 `uv` is a fast Python package/project manager.
 
-### Windows (PowerShell)
+### 🪟 Windows (PowerShell)
 
 ```powershell
 powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
@@ -264,7 +265,7 @@ Close and reopen the terminal, then verify:
 uv --version
 ```
 
-### macOS / Linux
+### 🍎 macOS / Linux
 
 ```bash
 curl -LsSf https://astral.sh/uv/install.sh | sh
@@ -275,16 +276,16 @@ Docs: https://docs.astral.sh/uv/getting-started/installation/
 
 ---
 
-## Install MySQL
+## 🐬 Install MySQL
 
-### Windows
+### 🪟 Windows
 
 1. Download **MySQL Installer** for Windows from https://dev.mysql.com/downloads/installer/
 2. Install **MySQL Server 8.0** or **8.4**
 3. Set a root password; keep the server running as a Windows service
 4. Optional GUI: MySQL Workbench
 
-### macOS (Homebrew)
+### 🍎 macOS (Homebrew)
 
 ```bash
 brew install mysql@8.0
@@ -292,7 +293,7 @@ brew services start mysql@8.0
 mysql_secure_installation
 ```
 
-### Linux (Ubuntu/Debian example — MySQL 8.0)
+### 🐧 Linux (Ubuntu/Debian example — MySQL 8.0)
 
 ```bash
 sudo apt update
@@ -301,7 +302,7 @@ sudo systemctl enable --now mysql
 sudo mysql_secure_installation
 ```
 
-### Create database and user
+### 🆕 Create database and user
 
 In the MySQL client (`mysql -u root -p`):
 
@@ -324,17 +325,17 @@ SELECT VERSION();
 
 ---
 
-## Project setup
+## 🚀 Project setup
 
 From the `note-vault` directory:
 
-### 1. Clone / enter project
+### 1️⃣ Clone / enter project
 
 ```powershell
 cd path\to\note-vault
 ```
 
-### 2. Install Python dependencies with uv
+### 2️⃣ Install Python dependencies with uv
 
 ```powershell
 uv sync
@@ -342,7 +343,7 @@ uv sync
 
 This creates `.venv` and installs everything from `pyproject.toml` / `uv.lock`.
 
-### 3. Configure environment
+### 3️⃣ Configure environment
 
 ```powershell
 copy .env.example .env
@@ -368,7 +369,7 @@ uv run python -c "import secrets; print(secrets.token_urlsafe(64))"
 
 Paste the output into `JWT_SECRET`. **Never commit real secrets.**
 
-### 4. Apply database migrations
+### 4️⃣ Apply database migrations
 
 ```powershell
 uv run alembic upgrade head
@@ -376,21 +377,21 @@ uv run alembic upgrade head
 
 Or: `make upgrade` (if Make is installed).
 
-### 5. Confirm DB health (after starting the server)
+### 5️⃣ Confirm DB health (after starting the server)
 
 `GET http://127.0.0.1:8000/health/db` → `{"database":"ok","mysql_version":"..."}`
 
 ---
 
-## Running the app
+## ▶️ Running the app
 
-### Development (auto-reload)
+### 💻 Development (auto-reload)
 
 ```powershell
 uv run fastapi dev app/main.py
 ```
 
-### Production-style (no reload)
+### 🚢 Production-style (no reload)
 
 ```powershell
 uv run fastapi run app/main.py
@@ -410,7 +411,7 @@ Then open:
 
 ---
 
-## Migrations (Alembic)
+## 🔄 Migrations (Alembic)
 
 | Task | Command |
 |------|---------|
@@ -429,7 +430,7 @@ Typical change workflow:
 
 `alembic/env.py` loads models and uses `DATABASE_URL` from settings (not only `alembic.ini`).
 
-### If you see `Can't locate revision identified by '...'`
+### ⚠️ If you see `Can't locate revision identified by '...'`
 
 The DB `alembic_version` table points at a revision file that is missing locally. Fix by restoring the missing migration, or (dev only) aligning/stamping carefully after you understand the DB state:
 
@@ -442,9 +443,9 @@ Use `stamp` only when the schema already matches and you intentionally skip runn
 
 ---
 
-## Usage / try the API
+## 🧪 Usage / try the API
 
-### A. Swagger UI
+### 🅰️ Swagger UI
 
 1. Start the server  
 2. Open http://127.0.0.1:8000/docs  
@@ -453,7 +454,7 @@ Use `stamp` only when the schema already matches and you intentionally skip runn
 5. Click **Authorize**, paste `access_token`  
 6. Call `/users/me` and `/notes`
 
-### B. PowerShell examples
+### 🅱️ PowerShell examples
 
 **Register (JSON):**
 
@@ -481,7 +482,7 @@ Invoke-RestMethod -Method Post -Uri "http://127.0.0.1:8000/notes" `
   -Body '{"title":"First note","content":"Hello","is_pinned":false}'
 ```
 
-### C. Insomnia
+### 📥 Insomnia
 
 An exported collection may be present (e.g. `Insomnia_*.yaml`). Import it in Insomnia:
 
@@ -492,7 +493,7 @@ An exported collection may be present (e.g. `Insomnia_*.yaml`). Import it in Ins
 
 ---
 
-## Makefile shortcuts
+## 🛠️ Makefile shortcuts
 
 Optional. Install GNU Make on Windows first (`winget install ezwinports.make`, Chocolatey, or Scoop).
 
@@ -512,7 +513,7 @@ Optional. Install GNU Make on Windows first (`winget install ezwinports.make`, C
 
 ---
 
-## Auth flow (how security works)
+## 🔐 Auth flow (how security works)
 
 1. **Register** — `UserCreate` JSON → hash password → store user → return `UserRead` (no password).  
 2. **Login** — OAuth2 form (`username` + `password`) → verify hash → return `{ "access_token": "...", "token_type": "bearer" }`.  
@@ -520,12 +521,12 @@ Optional. Install GNU Make on Windows first (`winget install ezwinports.make`, C
 4. **`get_current_user`** — validate JWT, load user, reject inactive/missing.  
 5. **Notes** — every query/filter checks `user_id` so users only see their own data.
 
-Public: `/`, `/health`, `/health/db`, `/auth/*`  
-Protected: `/users/me`, `/notes/*`
+🔓 Public: `/`, `/health`, `/health/db`, `/auth/*`  
+🔒 Protected: `/users/me`, `/notes/*`
 
 ---
 
-## Project layout
+## 📁 Project layout
 
 ```text
 note-vault/
@@ -554,7 +555,7 @@ note-vault/
 
 ---
 
-## Environment variables
+## 🔑 Environment variables
 
 | Variable | Required | Description |
 |----------|----------|-------------|
@@ -573,7 +574,7 @@ mysql+pymysql://username:password@localhost:3306/notevault
 
 ---
 
-## Troubleshooting
+## 🩹 Troubleshooting
 
 | Symptom | Likely cause | Fix |
 |---------|----------------|-----|
@@ -588,6 +589,6 @@ mysql+pymysql://username:password@localhost:3306/notevault
 
 ---
 
-## License / notes
+## 📄 License / notes
 
-Learning / portfolio project. Treat `.env` and JWT secrets as private. Prefer strong `JWT_SECRET` values in any shared or deployed environment.
+💡 Learning / portfolio project. Treat `.env` and JWT secrets as private. Prefer strong `JWT_SECRET` values in any shared or deployed environment.
