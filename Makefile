@@ -3,6 +3,9 @@
 # Usage: make <target>
 #        make revision m="added bio column"
 
+# hello.txt:
+# 	echo "Hello" > hello.txt
+
 help:
 	@echo Common NoteVault commands:
 	@echo   make install     Install deps with uv
