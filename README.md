@@ -149,7 +149,7 @@ Routes that declare `user: CurrentUser` are secured. Routes that do not (e.g. `/
 │ hashed_pass  │   ├─────│ user_id FK───┼───┘     └──────────────┘
 │ is_active    │   │     │ is_pinned    │                │
 │ created_at   │   │     │ created_at   │                │
-│ bio NULL    │   │     │ updated_at   │                │
+│ bio NULL     │   │     │ updated_at   │                │
 └──────────────┘   │     └──────┬───────┘                │
                    │            │                        │
                    │            │     ┌────────────┐     │
