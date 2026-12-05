@@ -7,9 +7,13 @@ requires-python = ">=3.14"
 dependencies = [
     "alembic>=1.20.1",
     "cryptography>=50.0.2",
+    "email-validator>=2.3.0",
     "fastapi[standard]>=0.162.2",
+    "httpx>=0.28.1",
     "pwdlib[argon2]>=0.4.2",
     "pydantic-settings>=2.16.2",
+    "python-multipart>=0.0.20",
+    "pytest>=8.4.2",
     "pyjwt>=2.15.1",
     "pymysql>=1.2.3",
     "sqlalchemy>=2.1.8",
